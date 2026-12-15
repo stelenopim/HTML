@@ -14,7 +14,7 @@ interface PageInfo {
   summary: string;
 }
 export const PAGES: PageInfo[] = [
-  { key: "inicio", href: BASE, pick: "Início", label: "Início", title: "Interface de vidro", summary: "" },
+  { key: "inicio", href: BASE, pick: "Início", label: "Início", title: "Grupo Estrela do Mar", summary: "Portfólio institucional de rebranding e implantação." },
   {
     key: "amostra", href: `${BASE}liquid-glass-sample.html`, pick: "Amostra", label: "Amostra", title: "Amostra Liquid Glass",
     summary: "Lente no lugar sobre o título, cartões com refract e botões materiais.",
