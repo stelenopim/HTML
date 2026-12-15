@@ -29,6 +29,8 @@ const VISUALS = [
  {file:"orla-editorial.jpg",title:"Orla Cerimonial · A sua história, em cada detalhe",category:"Experiências"},
  {file:"ecossistema-expansao.jpg",title:"Expansão do ecossistema · Franquias e experiências",category:"Varejo"},
  {file:"estrelinha-familia.jpg",title:"Estrelinha do Mar · Verão em família",category:"Moda"},
+ {file:"estrelinha-identidade.jpg",title:"Estrelinha do Mar · Identidade, produtos e loja",category:"Moda"},
+ {file:"mare-intima.jpg",title:"Maré Íntima · Coleções, boutique e detalhes",category:"Moda"},
  {file:"sal-de-dende-produtos.jpg",title:"Sal de Dendê · Coordenação de peças e estampas",category:"Moda"},
  {file:"corrente-pranchas.jpg",title:"Corrente Surf · Pranchas e acabamento",category:"Experiências"},
  {file:"orla-atelie.jpg",title:"Orla Cerimonial · O trabalho do ateliê",category:"Experiências"},
@@ -63,7 +65,7 @@ const phases=[
  ["21–25","Identidades que nos unem","Consolidação da arquitetura de marcas, continuidade, inovação e expansão seletiva."],
 ];
 export const Portfolio:React.FC=()=>{
- const [filter,setFilter]=useState("Todas");
+ const [filter,setFilter]=useState("Complementos");
  const [selected,setSelected]=useState<string|null>(null);
  const dialog=useRef<HTMLDialogElement>(null);
  const opener=useRef<HTMLElement|null>(null);
@@ -83,21 +85,21 @@ export const Portfolio:React.FC=()=>{
   </section>
   <section id="trajetoria" className="ed-section">
    <Heading n="01 / Nossa história" title="A estrela que nos une." description="Da primeira expressão da moda praia à linguagem de um grupo de marcas. Uma identidade que atravessa produtos, espaços e experiências."/>
-   <div className="ed-origin"><FullImage file="identidade-original.jpg" caption="A essência da marca · estrela-do-mar e tipografia verde-petróleo" onOpen={open}/><FullImage file="rebranding.jpg" caption="A nova expressão · cor, movimento e personalidade" onOpen={open}/></div>
+   <div className="ed-origin"><FullImage file="identidade-original.jpg" caption="A essência da marca · estrela-do-mar e tipografia verde-petróleo" onOpen={open}/><FullImage file="grupo.jpg" caption="Grupo Estrela do Mar · Identidade corporativa" onOpen={open}/></div>
    <div className="ed-quote"><span>“</span><blockquote>A mesma maré.<br/>Cada um do seu jeito.</blockquote><p>Estrela do Mar · Maré Elétrica</p></div>
-   <Chapter title="Um grupo. Múltiplas identidades." kicker="Identidade institucional" body="Azul marinho profundo, marfim calcário, laranja queimado e prata acetinado compõem uma linguagem de continuidade e pertencimento. Uma assinatura corporativa que respeita a personalidade de cada marca." files={["grupo.jpg","grupo-25-anos.jpg"]} onOpen={open}/>
+   <GlassPanel className="ed-copy-glass"><div className="ed-chapter-copy"><p className="ed-kicker">Identidade institucional</p><h3>Um grupo. Múltiplas identidades.</h3><p>Azul marinho profundo, marfim calcário, laranja queimado e prata acetinado compõem uma linguagem de continuidade e pertencimento. Uma assinatura corporativa que respeita a personalidade de cada marca.</p></div></GlassPanel>
   </section>
   <section id="marcas" className="ed-section">
    <Heading n="02 / Nossas marcas" title="Sete universos, uma essência." description="Cada marca tem sua própria expressão, reunida pelo mesmo olhar para o litoral, a liberdade e os momentos que merecem ser vividos."/>
    <Chapter title="Estrela do Mar" kicker="01 · Moda praia & resortwear" body="Estampas que carregam o movimento das ondas, cores que celebram o verão e peças que acompanham diferentes corpos, estilos e ocasiões. Maiôs, biquínis, saídas, camisas, bermudas e acessórios." files={["rebranding.jpg"]} onOpen={open}><a className="ed-link" href="#colecoes">Descubra as coleções ↘</a></Chapter>
    <div className="ed-duo">
-    <GlassPanel className="ed-mini"><article><div className="ed-mini-photo"><FullImage file="estrelinha-familia.jpg" onOpen={open}/></div><div className="ed-mini-copy"><p className="ed-kicker">02 · Moda infantil</p><h3>Estrelinha do Mar</h3><p>O verão na perspectiva de quem está descobrindo o mundo. Cores, leveza e momentos em família.</p></div></article></GlassPanel>
-    <GlassPanel className="ed-mini"><article><div className="ed-wordmark intimate"><span aria-hidden="true">≈</span><strong>Maré Íntima</strong><small>Conforto em cada detalhe</small></div><div className="ed-mini-copy"><p className="ed-kicker">03 · Moda íntima</p><h3>Maré Íntima</h3><p>Uma dimensão delicada do vestir, entre conforto, suavidade e expressão pessoal.</p></div></article></GlassPanel>
+    <GlassPanel className="ed-mini"><article><div className="ed-mini-photo"><FullImage file="estrelinha-identidade.jpg" onOpen={open}/></div><div className="ed-mini-copy"><p className="ed-kicker">02 · Moda infantil</p><h3>Estrelinha do Mar</h3><p>O verão na perspectiva de quem está descobrindo o mundo. Estrelas, ondas e cores em macacões, camisetas, bermudas, chapéus e mochilas. Azul intenso, laranja, amarelo e turquesa traduzem a alegria de viver o mar em família.</p></div></article></GlassPanel>
+    <GlassPanel className="ed-mini"><article><div className="ed-mini-photo"><FullImage file="mare-intima.jpg" onOpen={open}/></div><div className="ed-mini-copy"><p className="ed-kicker">03 · Moda íntima</p><h3>Maré Íntima</h3><p>Uma dimensão delicada do vestir: lingerie, peças leves e texturas que valorizam o conforto. Renda, tons de coral, marfim e acabamento cuidadoso compõem uma expressão íntima do litoral.</p></div></article></GlassPanel>
    </div>
    <Chapter title="Corrente Surf" kicker="04 · Esporte & movimento" body="O oceano em sua forma mais dinâmica. Pranchas, roupas técnicas, bermudas, mochilas e acessórios em uma linguagem que combina performance, natureza e identidade." files={["corrente-surf.jpg"]} reverse onOpen={open}><div className="ed-detail"><FullImage file="corrente-pranchas.jpg" caption="Pranchas · design e identidade em movimento" onOpen={open}/></div></Chapter>
    <Chapter title="Casa da Maré" kicker="05 · Gastronomia & hospitalidade" body="Sabores do litoral, encontros à mesa e uma arquitetura acolhedora. Madeira, luz natural, aromas e texturas traduzem o espírito da casa." files={["casa-da-mare.jpg"]} onOpen={open}/>
    <Chapter title="Pátio Estrela do Mar" kicker="06 · Convivência & experiências" body="Um destino a céu aberto: alamedas de lojas, cafés, lounges, encontros e celebrações. A experiência do grupo se estende para além do produto e convida a viver o lugar." files={["patio-estrela-do-mar.jpg"]} reverse onOpen={open}/>
-   <Chapter title="Orla Cerimonial" kicker="07 · Ateliê, coleções & celebrações" body="A sua história, em cada detalhe. Vestidos e trajes, trabalhos de ateliê, materiais delicados e celebrações junto ao mar compõem um universo de elegância e cuidado." files={["orla-cerimonial.jpg","orla-editorial.jpg"]} onOpen={open}><div className="ed-detail"><FullImage file="orla-atelie.jpg" caption="Ateliê · textura, bordado e delicadeza" onOpen={open}/></div></Chapter>
+   <Chapter title="Orla Cerimonial" kicker="07 · Ateliê, coleções & celebrações" body="A sua história, em cada detalhe. Vestidos e trajes, trabalhos de ateliê, materiais delicados e celebrações junto ao mar compõem um universo de elegância e cuidado." files={["orla-cerimonial.jpg"]} onOpen={open}><div className="ed-detail"><FullImage file="orla-atelie.jpg" caption="Ateliê · textura, bordado e delicadeza" onOpen={open}/></div></Chapter>
   </section>
   <section id="colecoes" className="ed-section">
    <Heading n="03 / Estrela do Mar" title="O verão em três movimentos." description="Cada coleção traduz uma atmosfera do litoral brasileiro, com estampas próprias, contrastes cromáticos e peças para viver o verão de diferentes maneiras."/>
@@ -120,9 +122,9 @@ export const Portfolio:React.FC=()=>{
    <div className="ed-horizon"><FullImage file="grupo-25-anos.jpg" onOpen={open}/><div className="ed-timeline">{phases.map(([year,title,body])=><GlassPanel key={year} className="ed-phase"><article><span>{year}</span><div><h3>{title}</h3><p>{body}</p></div></article></GlassPanel>)}</div></div>
   </section>
   <section id="galeria" className="ed-section">
-   <Heading n="06 / Arquivo visual" title="O universo Estrela do Mar." description="Campanhas, coleções, identidades e espaços. Abra qualquer imagem para explorar a composição completa."/>
-   <div className="ed-filters" aria-label="Filtrar galeria">{["Todas","Grupo","Moda","Varejo","Experiências"].map(x=><button type="button" key={x} aria-pressed={filter===x} onClick={()=>setFilter(x)}>{x}</button>)}</div>
-   <div className="ed-gallery">{VISUALS.filter(x=>filter==="Todas"||x.category===filter).map(v=><FullImage key={v.file} file={v.file} caption={v.title} onOpen={open}/>)}</div>
+   <Heading n="06 / Arquivo visual" title="O universo Estrela do Mar." description="Explore os materiais complementares ou consulte o arquivo completo por categoria. Abra qualquer imagem para visualizar a composição integral."/>
+   <div className="ed-filters" aria-label="Filtrar galeria">{["Complementos","Todas","Grupo","Moda","Varejo","Experiências"].map(x=><button type="button" key={x} aria-pressed={filter===x} onClick={()=>setFilter(x)}>{x}</button>)}</div>
+   <div className="ed-gallery">{VISUALS.filter(x=>filter==="Todas"||(filter==="Complementos"?["estrelinha-familia.jpg","orla-editorial.jpg"].includes(x.file):x.category===filter)).map(v=><FullImage key={v.file} file={v.file} caption={v.title} onOpen={open}/>)}</div>
   </section>
   <footer className="ed-footer"><GlassPanel className="ed-copy-glass"><div className="ed-footer-content"><p className="ed-kicker">GRUPO ESTRELA DO MAR</p><h2>O futuro nasce do mar.</h2><p>Moda, encontros e experiências. Identidades que nos unem.</p><div className="ed-actions"><a className="ed-button secondary" href="#inicio">Voltar ao início ↑</a><button type="button" className="ed-button secondary" onClick={()=>window.print()}>Imprimir portfólio</button></div><p className="ed-disclaimer">Demonstração institucional ilustrativa · As imagens e a trajetória de 25 anos apresentam um cenário de marca, não um registro de operações comerciais ou oferta de franquia.</p></div></GlassPanel></footer>
  </main>
