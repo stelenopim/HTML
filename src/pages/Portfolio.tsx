@@ -28,6 +28,10 @@ const VISUALS = [
  {file:"orla-cerimonial.jpg",title:"Orla Cerimonial · Ateliê e celebrações",category:"Experiências"},
  {file:"orla-editorial.jpg",title:"Orla Cerimonial · A sua história, em cada detalhe",category:"Experiências"},
  {file:"ecossistema-expansao.jpg",title:"Expansão do ecossistema · Franquias e experiências",category:"Varejo"},
+ {file:"estrelinha-familia.jpg",title:"Estrelinha do Mar · Verão em família",category:"Moda"},
+ {file:"sal-de-dende-produtos.jpg",title:"Sal de Dendê · Coordenação de peças e estampas",category:"Moda"},
+ {file:"corrente-pranchas.jpg",title:"Corrente Surf · Pranchas e acabamento",category:"Experiências"},
+ {file:"orla-atelie.jpg",title:"Orla Cerimonial · O trabalho do ateliê",category:"Experiências"},
 ] as const;
 const src=(file:string)=>asset("portfolio/"+file);
 
@@ -87,13 +91,13 @@ export const Portfolio:React.FC=()=>{
    <Heading n="02 / Nossas marcas" title="Sete universos, uma essência." description="Cada marca tem sua própria expressão, reunida pelo mesmo olhar para o litoral, a liberdade e os momentos que merecem ser vividos."/>
    <Chapter title="Estrela do Mar" kicker="01 · Moda praia & resortwear" body="Estampas que carregam o movimento das ondas, cores que celebram o verão e peças que acompanham diferentes corpos, estilos e ocasiões. Maiôs, biquínis, saídas, camisas, bermudas e acessórios." files={["rebranding.jpg"]} onOpen={open}><a className="ed-link" href="#colecoes">Descubra as coleções ↘</a></Chapter>
    <div className="ed-duo">
-    <GlassPanel className="ed-mini"><article><div className="ed-wordmark kids"><span aria-hidden="true">✦</span><strong>Estrelinha<br/>do Mar</strong><small>Pequenas grandes descobertas</small></div><div className="ed-mini-copy"><p className="ed-kicker">02 · Moda infantil</p><h3>Estrelinha do Mar</h3><p>O verão na perspectiva de quem está descobrindo o mundo. Cores, leveza e momentos em família.</p></div></article></GlassPanel>
+    <GlassPanel className="ed-mini"><article><div className="ed-mini-photo"><FullImage file="estrelinha-familia.jpg" onOpen={open}/></div><div className="ed-mini-copy"><p className="ed-kicker">02 · Moda infantil</p><h3>Estrelinha do Mar</h3><p>O verão na perspectiva de quem está descobrindo o mundo. Cores, leveza e momentos em família.</p></div></article></GlassPanel>
     <GlassPanel className="ed-mini"><article><div className="ed-wordmark intimate"><span aria-hidden="true">≈</span><strong>Maré Íntima</strong><small>Conforto em cada detalhe</small></div><div className="ed-mini-copy"><p className="ed-kicker">03 · Moda íntima</p><h3>Maré Íntima</h3><p>Uma dimensão delicada do vestir, entre conforto, suavidade e expressão pessoal.</p></div></article></GlassPanel>
    </div>
-   <Chapter title="Corrente Surf" kicker="04 · Esporte & movimento" body="O oceano em sua forma mais dinâmica. Pranchas, roupas técnicas, bermudas, mochilas e acessórios em uma linguagem que combina performance, natureza e identidade." files={["corrente-surf.jpg"]} reverse onOpen={open}/>
+   <Chapter title="Corrente Surf" kicker="04 · Esporte & movimento" body="O oceano em sua forma mais dinâmica. Pranchas, roupas técnicas, bermudas, mochilas e acessórios em uma linguagem que combina performance, natureza e identidade." files={["corrente-surf.jpg"]} reverse onOpen={open}><div className="ed-detail"><FullImage file="corrente-pranchas.jpg" caption="Pranchas · design e identidade em movimento" onOpen={open}/></div></Chapter>
    <Chapter title="Casa da Maré" kicker="05 · Gastronomia & hospitalidade" body="Sabores do litoral, encontros à mesa e uma arquitetura acolhedora. Madeira, luz natural, aromas e texturas traduzem o espírito da casa." files={["casa-da-mare.jpg"]} onOpen={open}/>
    <Chapter title="Pátio Estrela do Mar" kicker="06 · Convivência & experiências" body="Um destino a céu aberto: alamedas de lojas, cafés, lounges, encontros e celebrações. A experiência do grupo se estende para além do produto e convida a viver o lugar." files={["patio-estrela-do-mar.jpg"]} reverse onOpen={open}/>
-   <Chapter title="Orla Cerimonial" kicker="07 · Ateliê, coleções & celebrações" body="A sua história, em cada detalhe. Vestidos e trajes, trabalhos de ateliê, materiais delicados e celebrações junto ao mar compõem um universo de elegância e cuidado." files={["orla-cerimonial.jpg","orla-editorial.jpg"]} onOpen={open}/>
+   <Chapter title="Orla Cerimonial" kicker="07 · Ateliê, coleções & celebrações" body="A sua história, em cada detalhe. Vestidos e trajes, trabalhos de ateliê, materiais delicados e celebrações junto ao mar compõem um universo de elegância e cuidado." files={["orla-cerimonial.jpg","orla-editorial.jpg"]} onOpen={open}><div className="ed-detail"><FullImage file="orla-atelie.jpg" caption="Ateliê · textura, bordado e delicadeza" onOpen={open}/></div></Chapter>
   </section>
   <section id="colecoes" className="ed-section">
    <Heading n="03 / Estrela do Mar" title="O verão em três movimentos." description="Cada coleção traduz uma atmosfera do litoral brasileiro, com estampas próprias, contrastes cromáticos e peças para viver o verão de diferentes maneiras."/>
@@ -102,6 +106,7 @@ export const Portfolio:React.FC=()=>{
     <article><FullImage file="sal-de-dende.jpg" onOpen={open}/><p className="ed-kicker">Coleção 02</p><h3>Sal de Dendê</h3><p>O calor brasileiro em laranja, amarelo, verde-petróleo e geometria tropical.</p></article>
     <article><FullImage file="latitude-solar.jpg" onOpen={open}/><p className="ed-kicker">Coleção 03</p><h3>Latitude Solar</h3><p>Ondas cromáticas e ritmos de verão, do azul intenso ao lima, vinho e terracota.</p></article>
    </div>
+   <div className="ed-product-spread"><FullImage file="sal-de-dende-produtos.jpg" onOpen={open}/><div><p className="ed-kicker">Sal de Dendê · Em detalhe</p><h3>Da estampa à peça.</h3><p>Geometria, contraste, materiais e acessórios coordenados. Uma coleção que carrega a mesma linguagem do tecido à experiência de vestir.</p></div></div>
    <Chapter title="Compre por estampa" kicker="Experiência digital" body="As coleções se encontram em um universo digital que aproxima novidades, moda feminina, masculina e acessórios. Um percurso visual entre o editorial e o produto, em desktop e mobile." files={["ecommerce.jpg"]} onOpen={open}/>
   </section>
   <section id="franquias" className="ed-section">
