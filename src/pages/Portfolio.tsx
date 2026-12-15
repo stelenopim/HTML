@@ -5,77 +5,125 @@ import "./Home.css";
 import "./Portfolio.css";
 
 const NAV: NavItem[] = [
- { href: "#inicio", label: "Início" }, { href: "#trajetoria", label: "Trajetória" },
- { href: "#marcas", label: "Marcas" }, { href: "#colecoes", label: "Coleções" },
- { href: "#franquias", label: "Franquias" }, { href: "#horizonte", label: "25 anos" },
- { href: "#galeria", label: "Galeria" },
+  {href:"#inicio",label:"Início"},{href:"#trajetoria",label:"Nossa história"},{href:"#marcas",label:"Marcas"},
+  {href:"#colecoes",label:"Coleções"},{href:"#franquias",label:"Experiências"},{href:"#horizonte",label:"25 anos"},
+  {href:"#galeria",label:"Galeria"},
 ];
-const IMAGES = [
- ["identidade-original.jpg","Identidade de origem","identidade","logo-old"],
- ["rebranding.jpg","Rebranding Estrela do Mar","identidade","electric"],
- ["ecommerce.jpg","E-commerce e aplicativo","varejo","electric"],
- ["quiosque.jpg","Quiosque de moda praia","varejo","electric"],
- ["mare-eletrica.jpg","Maré Elétrica","campanha","electric"],
- ["sal-de-dende.jpg","Sal de Dendê","campanha","dende"],
- ["latitude-solar.jpg","Latitude Solar","campanha","solar"],
- ["grupo.jpg","Identidade corporativa","identidade","corp"],
- ["corrente-surf.jpg","Corrente Surf","expansao","surf"],
- ["casa-da-mare.jpg","Casa da Maré","expansao","casa"],
- ["conceito-loja.jpg","Loja de destino · conceito adicional","varejo","electric"],
- ["grupo-25-anos.jpg","25 anos · identidades que nos unem","identidade","corp"],
- ["orla-cerimonial.jpg","Orla Cerimonial","expansao","orla"],
+
+const VISUALS = [
+ {file:"portfolio-marcas.jpg",title:"Grupo Estrela do Mar · Portfólio de marcas",category:"Grupo"},
+ {file:"identidade-original.jpg",title:"Estrela do Mar · O símbolo de origem",category:"Grupo"},
+ {file:"grupo.jpg",title:"Grupo Estrela do Mar · Identidade corporativa",category:"Grupo"},
+ {file:"grupo-25-anos.jpg",title:"25 anos · Identidades que nos unem",category:"Grupo"},
+ {file:"rebranding.jpg",title:"Estrela do Mar · Universo visual",category:"Moda"},
+ {file:"mare-eletrica.jpg",title:"Maré Elétrica",category:"Moda"},
+ {file:"sal-de-dende.jpg",title:"Sal de Dendê",category:"Moda"},
+ {file:"latitude-solar.jpg",title:"Latitude Solar",category:"Moda"},
+ {file:"ecommerce.jpg",title:"Estrela do Mar · Experiência digital",category:"Varejo"},
+ {file:"quiosque.jpg",title:"Estrela do Mar · Quiosque",category:"Varejo"},
+ {file:"conceito-loja.jpg",title:"Estrela do Mar · Loja de destino",category:"Varejo"},
+ {file:"corrente-surf.jpg",title:"Corrente Surf · Esporte e oceano",category:"Experiências"},
+ {file:"casa-da-mare.jpg",title:"Casa da Maré · Gastronomia",category:"Experiências"},
+ {file:"patio-estrela-do-mar.jpg",title:"Pátio Estrela do Mar",category:"Experiências"},
+ {file:"orla-cerimonial.jpg",title:"Orla Cerimonial · Ateliê e celebrações",category:"Experiências"},
+ {file:"orla-editorial.jpg",title:"Orla Cerimonial · A sua história, em cada detalhe",category:"Experiências"},
+ {file:"ecossistema-expansao.jpg",title:"Expansão do ecossistema · Franquias e experiências",category:"Varejo"},
 ] as const;
-type ImageEntry = (typeof IMAGES)[number];
-const source = (name: string) => asset("portfolio/" + name);
-const PortfolioArt: React.FC<{kind: string; name?: string; children: React.ReactNode}> = ({kind, name, children}) => {
- const [failed, setFailed] = useState(false);
- const label = IMAGES.find(i => i[0] === name)?.[1] || "";
- return <div className={"art " + kind}>
-  {name && !failed ? <img src={source(name)} alt={label} loading={kind.includes("cover") ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} /> : <div className="fallback">{children}{name && <small>Referência visual indisponível</small>}</div>}
- </div>;
-};
-const PortfolioGallery: React.FC = () => {
- const [filter, setFilter] = useState("all");
- const [selected, setSelected] = useState<ImageEntry | null>(null);
- const [failed, setFailed] = useState(false);
- const dialog = useRef<HTMLDialogElement>(null);
- const filters = [["all","Todas"],["identidade","Identidades"],["campanha","Campanhas"],["varejo","Varejo e digital"],["expansao","Expansão"]];
- function open(item: ImageEntry) { setFailed(false); setSelected(item); dialog.current?.showModal(); }
+const src=(file:string)=>asset("portfolio/"+file);
+
+function FullImage({file,caption,priority=false,onOpen}:{file:string;caption?:string;priority?:boolean;onOpen:(file:string)=>void}){
+ const title=VISUALS.find(v=>v.file===file)?.title||caption||file;
+ const [failed,setFailed]=useState(false);
+ return <figure className="ed-figure">
+  <button className="ed-image-button" type="button" aria-label={"Ampliar "+title} onClick={()=>onOpen(file)}>
+    {failed?<span className="ed-image-error">{title} · imagem indisponível</span>:<img src={src(file)} alt={title} loading={priority?"eager":"lazy"} fetchPriority={priority?"high":undefined} decoding="async" onError={()=>setFailed(true)}/>}
+    <span className="ed-expand" aria-hidden="true">↗</span>
+  </button>
+  {caption&&<figcaption>{caption}</figcaption>}
+ </figure>;
+}
+function Heading({n,title,description}:{n:string;title:string;description?:string}){
+ return <header className="ed-heading"><div><p className="ed-kicker">{n}</p><h2>{title}</h2></div>{description&&<p>{description}</p>}</header>;
+}
+function Chapter({id,title,kicker,body,files,reverse=false,onOpen,children}:{id?:string;title:string;kicker:string;body:string;files:string[];reverse?:boolean;onOpen:(file:string)=>void;children?:React.ReactNode}){
+ return <article id={id} className={"ed-chapter"+(reverse?" reverse":"")}>
+  <div className="ed-chapter-visual">{files.map(f=><FullImage key={f} file={f} onOpen={onOpen}/>)}</div>
+  <GlassPanel className="ed-copy-glass"><div className="ed-chapter-copy"><p className="ed-kicker">{kicker}</p><h3>{title}</h3><p>{body}</p>{children}</div></GlassPanel>
+ </article>;
+}
+const phases=[
+ ["01–05","A força da origem","Identidade, coleções, presença digital e os primeiros formatos de varejo. Desenvolvimento de produto e experiência de marca."],
+ ["06–10","Novas gerações","Ampliação do universo de moda com Estrelinha do Mar e Maré Íntima, integração dos canais e estruturação da rede."],
+ ["11–15","Uma vida junto ao mar","Corrente Surf, Casa da Maré e Pátio Estrela do Mar. O encontro entre esporte, gastronomia e convivência."],
+ ["16–20","Experiências que permanecem","Orla Cerimonial, celebrações, novos destinos e amadurecimento do ecossistema de experiências."],
+ ["21–25","Identidades que nos unem","Consolidação da arquitetura de marcas, continuidade, inovação e expansão seletiva."],
+];
+export const Portfolio:React.FC=()=>{
+ const [filter,setFilter]=useState("Todas");
+ const [selected,setSelected]=useState<string|null>(null);
+ const dialog=useRef<HTMLDialogElement>(null);
+ const opener=useRef<HTMLElement|null>(null);
+ function open(file:string){opener.current=document.activeElement as HTMLElement;setSelected(file);dialog.current?.showModal();}
+ function close(){dialog.current?.close();}
+ const selectedTitle=VISUALS.find(v=>v.file===selected)?.title;
  return <>
- <div className="gallery-controls" aria-label="Filtrar imagens">{filters.map(([key,label]) => <GlassPanel key={key} className="filter-glass"><button type="button" className="filter" aria-pressed={filter===key} onClick={()=>setFilter(key)}>{label}</button></GlassPanel>)}</div>
- <div className="grid three">{IMAGES.filter(i => filter==="all" || i[2]===filter).map(item => <GlassPanel key={item[0]} className="card-glass portfolio-panel"><article className="gallery-item"><button type="button" onClick={()=>open(item)} aria-label={"Ampliar "+item[1]}><PortfolioArt kind={item[3]} name={item[0]}>{item[1]}</PortfolioArt><div className="pad"><h3>{item[1]}</h3></div></button></article></GlassPanel>)}</div>
- <dialog ref={dialog} className="portfolio-dialog" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}} onClose={()=>setSelected(null)}>
-  <GlassPanel className="card-glass"><div className="dialog-head"><strong>{selected?.[1]}</strong><button type="button" onClick={()=>dialog.current?.close()}>Fechar ×</button></div>
-  {selected && (failed ? <p className="pad">Referência visual ainda não disponível no repositório.</p> : <img src={source(selected[0])} alt={selected[1]} onError={()=>setFailed(true)} />)}</GlassPanel>
+ <a className="skip" href="#conteudo">Pular para o conteúdo</a>
+ <SiteHeader items={NAV} current="inicio" label="Seções do portfólio"/>
+ <main className="feed portfolio editorial" id="conteudo">
+  <section id="inicio" className="ed-hero">
+   <div className="ed-masthead"><span>GRUPO ESTRELA DO MAR</span><span>PORTFÓLIO INSTITUCIONAL</span></div>
+   <FullImage file="portfolio-marcas.jpg" priority onOpen={open}/>
+   <div className="ed-intro"><div><p className="ed-kicker">Um grupo. Múltiplas identidades.</p><h1>Marcas com identidade.<br/>Um grupo em movimento.</h1></div><p>Do vestir ao celebrar, um universo que leva a essência do mar a diferentes momentos da vida. Moda, esporte, gastronomia, convivência e experiências que se encontram sob a mesma estrela.</p></div>
+   <div className="ed-actions"><a className="ed-button" href="#marcas">Conheça nossas marcas ↘</a><a className="ed-button secondary" href="#colecoes">Explore as coleções</a></div>
+   <div className="ed-signature">ESTRELA DO MAR <i/> ESTRELINHA DO MAR <i/> MARÉ ÍNTIMA <i/> CORRENTE <i/> CASA DA MARÉ <i/> PÁTIO <i/> ORLA</div>
+  </section>
+  <section id="trajetoria" className="ed-section">
+   <Heading n="01 / Nossa história" title="A estrela que nos une." description="Da primeira expressão da moda praia à linguagem de um grupo de marcas. Uma identidade que atravessa produtos, espaços e experiências."/>
+   <div className="ed-origin"><FullImage file="identidade-original.jpg" caption="A essência da marca · estrela-do-mar e tipografia verde-petróleo" onOpen={open}/><FullImage file="rebranding.jpg" caption="A nova expressão · cor, movimento e personalidade" onOpen={open}/></div>
+   <div className="ed-quote"><span>“</span><blockquote>A mesma maré.<br/>Cada um do seu jeito.</blockquote><p>Estrela do Mar · Maré Elétrica</p></div>
+   <Chapter title="Um grupo. Múltiplas identidades." kicker="Identidade institucional" body="Azul marinho profundo, marfim calcário, laranja queimado e prata acetinado compõem uma linguagem de continuidade e pertencimento. Uma assinatura corporativa que respeita a personalidade de cada marca." files={["grupo.jpg","grupo-25-anos.jpg"]} onOpen={open}/>
+  </section>
+  <section id="marcas" className="ed-section">
+   <Heading n="02 / Nossas marcas" title="Sete universos, uma essência." description="Cada marca tem sua própria expressão, reunida pelo mesmo olhar para o litoral, a liberdade e os momentos que merecem ser vividos."/>
+   <Chapter title="Estrela do Mar" kicker="01 · Moda praia & resortwear" body="Estampas que carregam o movimento das ondas, cores que celebram o verão e peças que acompanham diferentes corpos, estilos e ocasiões. Maiôs, biquínis, saídas, camisas, bermudas e acessórios." files={["rebranding.jpg"]} onOpen={open}><a className="ed-link" href="#colecoes">Descubra as coleções ↘</a></Chapter>
+   <div className="ed-duo">
+    <GlassPanel className="ed-mini"><article><div className="ed-wordmark kids"><span aria-hidden="true">✦</span><strong>Estrelinha<br/>do Mar</strong><small>Pequenas grandes descobertas</small></div><div className="ed-mini-copy"><p className="ed-kicker">02 · Moda infantil</p><h3>Estrelinha do Mar</h3><p>O verão na perspectiva de quem está descobrindo o mundo. Cores, leveza e momentos em família.</p></div></article></GlassPanel>
+    <GlassPanel className="ed-mini"><article><div className="ed-wordmark intimate"><span aria-hidden="true">≈</span><strong>Maré Íntima</strong><small>Conforto em cada detalhe</small></div><div className="ed-mini-copy"><p className="ed-kicker">03 · Moda íntima</p><h3>Maré Íntima</h3><p>Uma dimensão delicada do vestir, entre conforto, suavidade e expressão pessoal.</p></div></article></GlassPanel>
+   </div>
+   <Chapter title="Corrente Surf" kicker="04 · Esporte & movimento" body="O oceano em sua forma mais dinâmica. Pranchas, roupas técnicas, bermudas, mochilas e acessórios em uma linguagem que combina performance, natureza e identidade." files={["corrente-surf.jpg"]} reverse onOpen={open}/>
+   <Chapter title="Casa da Maré" kicker="05 · Gastronomia & hospitalidade" body="Sabores do litoral, encontros à mesa e uma arquitetura acolhedora. Madeira, luz natural, aromas e texturas traduzem o espírito da casa." files={["casa-da-mare.jpg"]} onOpen={open}/>
+   <Chapter title="Pátio Estrela do Mar" kicker="06 · Convivência & experiências" body="Um destino a céu aberto: alamedas de lojas, cafés, lounges, encontros e celebrações. A experiência do grupo se estende para além do produto e convida a viver o lugar." files={["patio-estrela-do-mar.jpg"]} reverse onOpen={open}/>
+   <Chapter title="Orla Cerimonial" kicker="07 · Ateliê, coleções & celebrações" body="A sua história, em cada detalhe. Vestidos e trajes, trabalhos de ateliê, materiais delicados e celebrações junto ao mar compõem um universo de elegância e cuidado." files={["orla-cerimonial.jpg","orla-editorial.jpg"]} onOpen={open}/>
+  </section>
+  <section id="colecoes" className="ed-section">
+   <Heading n="03 / Estrela do Mar" title="O verão em três movimentos." description="Cada coleção traduz uma atmosfera do litoral brasileiro, com estampas próprias, contrastes cromáticos e peças para viver o verão de diferentes maneiras."/>
+   <div className="ed-collections">
+    <article><FullImage file="mare-eletrica.jpg" onOpen={open}/><p className="ed-kicker">Coleção 01</p><h3>Maré Elétrica</h3><p>Cor em movimento. Formas orgânicas, energia gráfica e liberdade de expressão.</p></article>
+    <article><FullImage file="sal-de-dende.jpg" onOpen={open}/><p className="ed-kicker">Coleção 02</p><h3>Sal de Dendê</h3><p>O calor brasileiro em laranja, amarelo, verde-petróleo e geometria tropical.</p></article>
+    <article><FullImage file="latitude-solar.jpg" onOpen={open}/><p className="ed-kicker">Coleção 03</p><h3>Latitude Solar</h3><p>Ondas cromáticas e ritmos de verão, do azul intenso ao lima, vinho e terracota.</p></article>
+   </div>
+   <Chapter title="Compre por estampa" kicker="Experiência digital" body="As coleções se encontram em um universo digital que aproxima novidades, moda feminina, masculina e acessórios. Um percurso visual entre o editorial e o produto, em desktop e mobile." files={["ecommerce.jpg"]} onOpen={open}/>
+  </section>
+  <section id="franquias" className="ed-section">
+   <Heading n="04 / Varejo & experiências" title="O encontro entre marca e lugar." description="Da descoberta de uma coleção ao encontro à mesa, diferentes formatos de presença física e digital conectam as marcas e seus públicos."/>
+   <FullImage file="ecossistema-expansao.jpg" caption="O ecossistema em expansão · varejo, digital e hospitalidade" onOpen={open}/>
+   <div className="ed-origin"><FullImage file="quiosque.jpg" caption="Quiosque · cor, modularidade e proximidade" onOpen={open}/><FullImage file="conceito-loja.jpg" caption="Loja de destino · moda e experiência costeira" onOpen={open}/></div>
+   <GlassPanel className="ed-copy-glass"><div className="ed-service"><div><p className="ed-kicker">Varejo</p><h3>Lojas & quiosques</h3><p>Estampas, exposição de produtos e uma experiência de atendimento alinhada ao universo Estrela do Mar.</p></div><div><p className="ed-kicker">Experiências</p><h3>Destinos & encontros</h3><p>Corrente, Casa da Maré, Pátio e Orla conectam a cultura do mar à vida cotidiana.</p></div><div><p className="ed-kicker">Franquias</p><h3>Uma rede de identidades</h3><p>Formatos complementares, consistência de marca, relacionamento e expansão responsável.</p></div></div></GlassPanel>
+  </section>
+  <section id="horizonte" className="ed-section">
+   <Heading n="05 / Identidades que nos unem" title="25 anos. O horizonte de uma jornada." description="Cinco ciclos de evolução conectam a origem do grupo à construção de um ecossistema de longo prazo."/>
+   <div className="ed-horizon"><FullImage file="grupo-25-anos.jpg" onOpen={open}/><div className="ed-timeline">{phases.map(([year,title,body])=><GlassPanel key={year} className="ed-phase"><article><span>{year}</span><div><h3>{title}</h3><p>{body}</p></div></article></GlassPanel>)}</div></div>
+  </section>
+  <section id="galeria" className="ed-section">
+   <Heading n="06 / Arquivo visual" title="O universo Estrela do Mar." description="Campanhas, coleções, identidades e espaços. Abra qualquer imagem para explorar a composição completa."/>
+   <div className="ed-filters" aria-label="Filtrar galeria">{["Todas","Grupo","Moda","Varejo","Experiências"].map(x=><button type="button" key={x} aria-pressed={filter===x} onClick={()=>setFilter(x)}>{x}</button>)}</div>
+   <div className="ed-gallery">{VISUALS.filter(x=>filter==="Todas"||x.category===filter).map(v=><FullImage key={v.file} file={v.file} caption={v.title} onOpen={open}/>)}</div>
+  </section>
+  <footer className="ed-footer"><GlassPanel className="ed-copy-glass"><div className="ed-footer-content"><p className="ed-kicker">GRUPO ESTRELA DO MAR</p><h2>O futuro nasce do mar.</h2><p>Moda, encontros e experiências. Identidades que nos unem.</p><div className="ed-actions"><a className="ed-button secondary" href="#inicio">Voltar ao início ↑</a><button type="button" className="ed-button secondary" onClick={()=>window.print()}>Imprimir portfólio</button></div><p className="ed-disclaimer">Demonstração institucional ilustrativa · As imagens e a trajetória de 25 anos apresentam um cenário de marca, não um registro de operações comerciais ou oferta de franquia.</p></div></GlassPanel></footer>
+ </main>
+ <dialog ref={dialog} className="ed-lightbox" aria-label={selectedTitle||"Imagem ampliada"} onClick={e=>{if(e.target===e.currentTarget)close()}} onClose={()=>{setSelected(null);opener.current?.focus()}}>
+  <div className="ed-lightbox-head"><strong>{selectedTitle}</strong><button type="button" autoFocus onClick={close}>Fechar ×</button></div>
+  {selected&&<img key={selected} src={src(selected)} alt={selectedTitle||"Imagem do portfólio"}/>}
  </dialog>
  </>;
 };
-export const Portfolio: React.FC = () => <>
- <a className="skip" href="#conteudo">Pular para o conteúdo</a>
- <SiteHeader items={NAV} current="inicio" label="Seções do portfólio" />
- <main className="feed portfolio" id="conteudo">
-<section className="hero" id="inicio"><div className="wrap"><div className="hero-copy"><span className="tag">ESTUDO CONCEITUAL · NÃO OPERACIONAL</span><h1 className="serif">Marcas com identidade.<br />Um grupo em movimento.</h1><p>Da moda praia a um ecossistema de estilo de vida, esporte e experiências. Um portfólio de rebranding e implantação para os próximos 25 anos.</p><div className="buttons"><a className="btn primary" href="#marcas">Conhecer as marcas ↓</a><a className="btn" href="#horizonte">Horizonte estratégico</a></div></div><div className="hero-art"><PortfolioArt kind="cover electric" name="conceito-loja.jpg">Do mar,<br />para o mundo.<small>Uma visão de futuro</small></PortfolioArt></div></div></section>
-<div className="strip"><div className="wrap"><div className="stat"><strong>07</strong><span>Marcas e verticais no estudo</span></div><div className="stat"><strong>03</strong><span>Coleções de referência</span></div><div className="stat"><strong>05</strong><span>Horizontes de implantação</span></div><div className="stat"><strong>25</strong><span>Anos de visão estratégica</span></div></div></div>
-<section className="section" id="trajetoria"><div className="wrap"><div className="section-head"><div><p className="eyebrow">01 / Trajetória e evolução</p><h2 className="serif">A mesma essência.<br />Uma nova expressão.</h2></div><p>A narrativa parte das identidades apresentadas nas referências visuais, sem atribuir datas, resultados comerciais ou operações reais não documentadas.</p></div><div className="grid two"><GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="logo-old" name="identidade-original.jpg">Estrela do Mar<small>Moda praia · identidade de origem</small></PortfolioArt><div className="pad"><p className="eyebrow">Identidade de origem</p><h3>O símbolo que inspira a jornada</h3><p>A estrela-do-mar alaranjada, o fundo marfim e a tipografia verde-petróleo remetem à praia, à natureza e à identidade original da marca.</p></div></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="electric" name="rebranding.jpg">ESTRELA<br />DO MAR<small>Moda praia · nova identidade</small></PortfolioArt><div className="pad"><p className="eyebrow">Proposta de rebranding</p><h3>Uma marca mais vibrante</h3><p>A estrela ganha movimento, o lettering se torna robusto e as estampas incorporam azul intenso, laranja, amarelo e rosa. A linguagem se estende a roupas, embalagens e pontos de venda.</p></div></article></GlassPanel></div><p className="quote">“A mesma maré. Cada um do seu jeito.”</p><div className="grid two"><GlassPanel className="card-glass portfolio-panel"><article className="card pad"><p className="eyebrow">Sistema institucional</p><h3>Grupo Estrela do Mar</h3><p>Marca guarda-chuva para coordenação de estratégia, governança, tecnologia e expansão, preservando a identidade individual das marcas.</p><div className="swatches" aria-label="Paleta institucional aproximada"><span style={{ background: "#0b203e" }} title="Azul marinho profundo"></span><span style={{ background: "#b45312" }} title="Laranja queimado"></span><span style={{ background: "#efe4d1" }} title="Marfim calcário"></span><span style={{ background: "#aaa59d" }} title="Prata acetinado"></span></div><p>Azul marinho profundo · laranja queimado · marfim calcário · prata acetinado.</p></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="corp portrait" name="grupo.jpg">GRUPO<br />ESTRELA DO MAR<small>Marcas com identidade</small></PortfolioArt></article></GlassPanel></div><GlassPanel className="card-glass portfolio-panel"><article className="card anniversary"><PortfolioArt kind="corp portrait" name="grupo-25-anos.jpg">25 anos<small>Identidades que nos unem</small></PortfolioArt><div className="pad"><p className="eyebrow">Visão de futuro · peça comemorativa conceitual</p><h3>Um grupo. Múltiplas identidades.</h3><p>O painel projeta a identidade institucional de 25 anos: fachada, papelaria, convite e materiais de aniversário. Não representa aniversário histórico comprovado.</p></div></article></GlassPanel></div></section>
-<section className="section navy" id="marcas"><div className="wrap"><div className="section-head"><div><p className="eyebrow">02 / Arquitetura de marcas</p><h2 className="serif">Um universo,<br />múltiplas marés.</h2></div><p>Cada marca explora uma dimensão própria. O painel institucional de 25 anos apresenta Estrela do Mar, Estrelinha do Mar, Maré Íntima, Corrente, Casa da Maré e Pátio Estrela do Mar; Orla Cerimonial amplia o portfólio de estudo.</p></div><div className="grid three">
-<GlassPanel className="card-glass portfolio-panel"><article className="card brand-card"><PortfolioArt kind="electric" name="rebranding.jpg">Estrela do Mar<small>Moda praia</small></PortfolioArt><div className="pad"><p className="eyebrow">Marca âncora</p><h3>Estrela do Mar</h3><p>Moda praia feminina e masculina, com estampas autorais, maiôs, biquínis, saídas, camisas, bermudas e acessórios.</p><div className="pillrow"><span>Moda praia</span><span>Resortwear</span><span>Acessórios</span></div></div></article></GlassPanel>
-<GlassPanel className="card-glass portfolio-panel"><article className="card brand-card"><PortfolioArt kind="kids">Estrelinha<br />do Mar<small>Conceito de segmento</small></PortfolioArt><div className="pad"><p className="eyebrow">Proposta de desenvolvimento</p><h3>Estrelinha do Mar</h3><p>Linha infantil sugerida para momentos em família, com cores lúdicas, conjuntos de praia e acessórios. Identidade própria ainda a desenvolver.</p><div className="pillrow"><span>Infantil</span><span>Família</span></div></div></article></GlassPanel>
-<GlassPanel className="card-glass portfolio-panel"><article className="card brand-card"><PortfolioArt kind="intima">Maré Íntima<small>Conceito de segmento</small></PortfolioArt><div className="pad"><p className="eyebrow">Proposta de desenvolvimento</p><h3>Maré Íntima</h3><p>Possível extensão para moda íntima, conforto e bem-estar. O posicionamento, a identidade e a linha de produtos dependem de validação específica.</p><div className="pillrow"><span>Moda íntima</span><span>Conforto</span></div></div></article></GlassPanel>
-<GlassPanel className="card-glass portfolio-panel"><article className="card brand-card"><PortfolioArt kind="surf portrait" name="corrente-surf.jpg">CORRENTE<small>Surf · do Grupo Estrela do Mar</small></PortfolioArt><div className="pad"><p className="eyebrow">Esporte e movimento</p><h3>Corrente Surf</h3><p>Pranchas, vestuário esportivo, camisetas de proteção, bermudas, mochilas e acessórios. Visual verde-petróleo e verde-lima ligado ao oceano e à prática esportiva.</p><div className="pillrow"><span>Surf</span><span>Equipamentos</span><span>Performance</span></div></div></article></GlassPanel>
-<GlassPanel className="card-glass portfolio-panel"><article className="card brand-card"><PortfolioArt kind="casa portrait" name="casa-da-mare.jpg">casa<br />da maré<small>Do Grupo Estrela do Mar</small></PortfolioArt><div className="pad"><p className="eyebrow">Gastronomia e hospitalidade</p><h3>Casa da Maré</h3><p>Conceito de restaurante e café costeiro, pratos inspirados no mar, ambiente acolhedor, madeira e elementos naturais.</p><div className="pillrow"><span>Gastronomia</span><span>Café</span><span>Experiência</span></div></div></article></GlassPanel>
-<GlassPanel className="card-glass portfolio-panel"><article className="card brand-card"><PortfolioArt kind="corp portrait" name="grupo-25-anos.jpg">Pátio Estrela do Mar<small>Conceito de espaço de experiência</small></PortfolioArt><div className="pad"><p className="eyebrow">Frente citada no painel de 25 anos</p><h3>Pátio Estrela do Mar</h3><p>Espaço de convivência e integração de experiências do grupo, como hipótese de implantação a validar. O painel institucional confirma o nome; formato, localização e operação ainda não estão definidos.</p><div className="pillrow"><span>Experiências</span><span>Convivência</span></div></div></article></GlassPanel>
-<GlassPanel className="card-glass portfolio-panel"><article className="card brand-card"><PortfolioArt kind="orla portrait" name="orla-cerimonial.jpg">ORLA<br />CERIMONIAL<small>A sua história, em cada detalhe.</small></PortfolioArt><div className="pad"><p className="eyebrow">Cerimônias e celebrações</p><h3>Orla Cerimonial</h3><p>Ateliê, coleções de vestidos e trajes, planejamento de casamentos e celebrações. Identidade em marfim, tons terrosos e dourado, inspirada no painel enviado.</p><div className="pillrow"><span>Ateliê</span><span>Coleções</span><span>Celebrações</span></div></div></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="card brand-card"><PortfolioArt kind="corp" name="grupo.jpg">ESTRELA<br />DO MAR<small>Estrutura corporativa</small></PortfolioArt><div className="pad"><p className="eyebrow">Estrutura do conglomerado</p><h3>Uma plataforma compartilhada</h3><p>Proposta de serviços centrais em criação, compras, logística, dados, gestão de qualidade, compliance, pessoas e relacionamento com franqueados.</p><div className="pillrow"><span>Governança</span><span>Sinergia</span></div></div></article></GlassPanel>
-</div></div></section>
-<section className="section" id="colecoes"><div className="wrap"><div className="section-head"><div><p className="eyebrow">03 / Campanhas e produtos</p><h2 className="serif">Três coleções.<br />Infinitas formas de viver o verão.</h2></div><p>As três campanhas seguem a estética e os nomes do material enviado. Os mix de produtos são leituras conceituais das peças ilustradas.</p></div><div className="grid three">
-<GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="electric portrait" name="mare-eletrica.jpg">Maré Elétrica<small>A mesma maré. Cada um do seu jeito.</small></PortfolioArt><div className="pad"><p className="eyebrow">Coleção 01 · sequência proposta</p><h3>Maré Elétrica</h3><p>Energia gráfica, formas orgânicas, contrastes intensos e pluralidade. Maiôs, camisas, saídas de praia e acessórios coordenados.</p></div></article></GlassPanel>
-<GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="dende portrait" name="sal-de-dende.jpg">Sal de Dendê<small>Coleção 02</small></PortfolioArt><div className="pad"><p className="eyebrow">Coleção 02</p><h3>Sal de Dendê</h3><p>Estampas geométricas em laranja, amarelo e verde-petróleo, com referências ao litoral e à cultura brasileira. Biquínis, saias, camisas e bermudas.</p></div></article></GlassPanel>
-<GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="solar portrait" name="latitude-solar.jpg">Latitude Solar<small>Coleção 03</small></PortfolioArt><div className="pad"><p className="eyebrow">Coleção 03</p><h3>Latitude Solar</h3><p>Ondas coloridas em uma paleta de azul, lima, vinho e terracota. Conjuntos de praia, vestidos, bolsas e resortwear.</p></div></article></GlassPanel></div>
-<div className="grid two" style={{ marginTop: 20 }}><GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="electric land" name="ecommerce.jpg">Compre por estampa<small>Novidades · Feminino · Masculino · Acessórios</small></PortfolioArt><div className="pad"><p className="eyebrow">Experiência digital</p><h3>Da campanha ao e-commerce</h3><p>Proposta de navegação por estampa, categorias, tamanhos e produtos coordenados. A referência mostra o Maiô Maré e experiência para desktop e mobile. Não é uma loja ativa.</p></div></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="card pad"><p className="eyebrow">Portfólio de produto</p><h3>Uma linguagem para cada ponto de contato</h3><p>Moda feminina: maiôs, biquínis e saídas. Moda masculina: camisas, bermudas e sungas como extensão proposta. Acessórios: bolsas, chapéus e embalagens. Desenvolver grade, tecidos, ficha técnica, custos e testes antes de comercializar.</p><div className="pillrow"><span>Produto</span><span>Embalagem</span><span>Estampa</span><span>Experiência digital</span></div></article></GlassPanel></div></div></section>
-<section className="section navy" id="franquias"><div className="wrap"><div className="section-head"><div><p className="eyebrow">04 / Varejo e franquias</p><h2 className="serif">Do primeiro quiosque<br />à experiência completa.</h2></div><p>Formatos de implantação ilustrativos. Nenhuma unidade, contrato de franquia, investimento ou retorno é apresentado como existente ou garantido.</p></div><div className="grid two"><GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="electric land" name="quiosque.jpg">Estrela do Mar<small>Quiosque · varejo modular</small></PortfolioArt><div className="pad"><p className="eyebrow">Formato A · piloto</p><h3>Quiosque de moda praia</h3><p>Exposição compacta de peças e acessórios, mobiliário modular, operação sazonal e testes de fluxo e conversão. A identidade combina azulejos azuis, formas curvas e laranja.</p></div></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="electric land cover" name="conceito-loja.jpg">Flagship costeira<small>Varejo + experiência</small></PortfolioArt><div className="pad"><p className="eyebrow">Formato B · conceito de destino</p><h3>Loja de experiência</h3><p>Mix ampliado, provadores, coleção completa e integração possível com café e gastronomia. Ilustração adicional de uma loja de destino, sem localização real.</p></div></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="surf" name="corrente-surf.jpg">Corrente Surf<small>Loja especializada</small></PortfolioArt><div className="pad"><p className="eyebrow">Formato C · especializado</p><h3>Corrente Surf</h3><p>Varejo voltado à comunidade do surf, com vestuário, acessórios e equipamentos, sujeito a fornecedores, assistência e testes de demanda.</p></div></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="card"><PortfolioArt kind="casa" name="casa-da-mare.jpg">Casa da Maré<small>Restaurante e café</small></PortfolioArt><div className="pad"><p className="eyebrow">Formato D · hospitalidade</p><h3>Casa da Maré</h3><p>Operação gastronômica independente, com padrões próprios de atendimento, segurança alimentar, treinamento e controle de insumos.</p></div></article></GlassPanel></div><div className="grid three" style={{ marginTop: 20 }}><GlassPanel className="card-glass portfolio-panel"><article className="card pad"><h3>1. Validar</h3><p>Testar unidade própria, margem, estoque, sazonalidade, qualidade e experiência.</p></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="card pad"><h3>2. Padronizar</h3><p>Manuais, treinamento, fornecedores, layout, tecnologia, suporte e documentação jurídica.</p></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="card pad"><h3>3. Expandir</h3><p>Selecionar parceiros, medir desempenho, auditar padrões e avançar apenas com indicadores consistentes.</p></article></GlassPanel></div></div></section>
-<section className="section" id="horizonte"><div className="wrap"><div className="section-head"><div><p className="eyebrow">05 / Plano de implantação</p><h2 className="serif">O horizonte<br />dos próximos 25 anos.</h2></div><p>Roadmap indicativo em cinco ciclos. Ano 1 significa o primeiro ano após aprovação do estudo, não uma data real de início.</p></div><div className="roadmap"><GlassPanel className="card-glass portfolio-panel"><article className="phase"><strong>01–05</strong><h3>Fundação e validação</h3><p>Ano 1: diagnóstico, marca e protótipos. Anos 2–3: coleção piloto, e-commerce, quiosque. Anos 4–5: operação própria, fornecedores e unit economics.</p><small>Marco: modelo piloto validado.</small></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="phase"><strong>06–10</strong><h3>Escala regional</h3><p>Consolidar varejo, logística e formação de parceiros; avaliar Estrelinha do Mar e Maré Íntima. Franquias-piloto após validação e formalização.</p><small>Marco: padrão replicável.</small></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="phase"><strong>11–15</strong><h3>Diversificação</h3><p>Estruturar Corrente Surf e testar Casa da Maré com operações controladas; avaliar Pátio Estrela do Mar; integrar canais, dados e fidelização.</p><small>Marco: marcas com viabilidade própria.</small></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="phase"><strong>16–20</strong><h3>Consolidação</h3><p>Aprimorar governança, escala nacional seletiva, fornecedores e gestão de riscos; avaliar implantação de Orla Cerimonial. Estudar mercados internacionais sem compromisso de abertura.</p><small>Marco: capacidade de escala.</small></article></GlassPanel><GlassPanel className="card-glass portfolio-panel"><article className="phase"><strong>21–25</strong><h3>Legado e reinvenção</h3><p>Avaliar sucessão, circularidade, novos formatos, internacionalização seletiva e atualização contínua da identidade.</p><small>Marco: continuidade sustentável.</small></article></GlassPanel></div>
-<div className="table-wrap"><table><thead><tr><th>Frente</th><th>Anos 1–5</th><th>Anos 6–10</th><th>Anos 11–15</th><th>Anos 16–20</th><th>Anos 21–25</th></tr></thead><tbody><tr><td>Marca</td><td>Identidade e testes</td><td>Arquitetura de marcas</td><td>Novas verticais</td><td>Coerência nacional</td><td>Revisão estratégica</td></tr><tr><td>Produtos</td><td>Mix piloto</td><td>Ampliação validada</td><td>Surf e gastronomia</td><td>Inovação</td><td>Novas gerações</td></tr><tr><td>Canais</td><td>Digital e quiosque</td><td>Varejo regional</td><td>Experiências integradas</td><td>Escala seletiva</td><td>Mercados adicionais</td></tr><tr><td>Governança</td><td>Custos e qualidade</td><td>Manuais e parceiros</td><td>Serviços centrais</td><td>Auditoria e riscos</td><td>Sucessão e legado</td></tr></tbody></table></div><p className="note">Critérios de passagem entre fases: demanda comprovada, margem de contribuição, geração de caixa, satisfação do cliente, conformidade, qualidade e capacidade operacional. Metas quantitativas e orçamento deverão ser definidos após pesquisa e validação.</p></div></section>
-<section className="section" id="galeria"><div className="wrap"><div className="section-head"><div><p className="eyebrow">06 / Biblioteca visual</p><h2 className="serif">O estudo em imagens.</h2></div><p>Referências de identidade, campanhas, arquitetura e aplicações. Selecione uma categoria e abra cada imagem para ampliar quando disponível.</p></div>
-<PortfolioGallery /></div></section>
-</main>
- <div className="portfolio portfolio-footer"><GlassPanel className="card-glass"><footer className="footer"><div className="wrap"><div className="eyebrow">Grupo Estrela do Mar · Estudo de rebranding</div><h2 className="serif">O futuro nasce do mar.</h2><p>Portfólio de apresentação para estudo prático de identidade, produtos, varejo e diversificação em 25 anos. Não constitui oferta de investimento ou franquia, catálogo comercial ou anúncio de operações existentes.</p><div className="buttons"><a className="btn" href="#inicio">Voltar ao início ↑</a><button className="btn" type="button" onClick={() => window.print()}>Imprimir / salvar PDF</button></div><p className="fine">Referências fornecidas para o estudo. Segmentos, fases, formatos e metas qualitativas são propostas abertas à validação. Ilustração de loja adicional conceitual. Edição de estudo · 2026.</p></div></footer></GlassPanel></div>
-</>;
